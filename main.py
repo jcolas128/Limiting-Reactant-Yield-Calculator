@@ -66,6 +66,83 @@ class State:
     mass_index: int # which reactant's mass we are asking for right now
 
 ######################################################################################################
+
+def green_button(text: str, route) -> Button:
+    """
+    Make a green button, used for moving forward or saving (Start, Next, Add, Calculate)
+
+    Args:
+        str: text, the words on the button
+        function: route, the route the button goes to
+
+    Returns:
+        Button: a green button with white text
+    """
+    button = Button(text, route)
+    button = change_background_color(button, "seagreen")
+    return change_color(button, "white")
+
+
+def red_button(text: str, route) -> Button:
+    """
+    Make a red button, used for going back or starting over
+
+    Args:
+        str: text, the words on the button
+        function: route, the route the button goes to
+
+    Returns:
+        Button: a red button with white text
+    """
+    button = Button(text, route)
+    button = change_background_color(button, "firebrick")
+    return change_color(button, "white")
+
+
+def blue_button(text: str, route) -> Button:
+    """
+    Make a blue button, used for Home and the lookup page
+
+    Args:
+        str: text, the words on the button
+        function: route, the route the button goes to
+
+    Returns:
+        Button: a blue button with white text
+    """
+    button = Button(text, route)
+    button = change_background_color(button, "royalblue")
+    return change_color(button, "white")
+
+
+def colored_header(text: str) -> Header:
+    """
+    Make a page header in the site's blue so every page looks consistent
+
+    Args:
+        str: text, the words in the header
+
+    Returns:
+        Header: a blue header
+    """
+    return change_color(Header(text), "royalblue")
+
+
+def error_text(text: str):
+    """
+    Show a message in red. If the message is blank, nothing is colored
+
+    Args:
+        str: text, the error or warning message
+
+    Returns:
+        the message, colored red if there is one
+    """
+    if text == "":
+        return text
+    return change_color(text, "firebrick")
+
+######################################################################################################
     
 def is_number(text: str) -> bool:
     """
@@ -272,12 +349,12 @@ def index(state: State) -> Page:
     """
     state.message = ""
     return Page(state, [
-        Header("Limiting Reactant & Yield Calculator"),
+        colored_header("Limiting Reactant & Yield Calculator"),
         "Enter a balanced equation and your reactant masses to find the "
         "limiting reactant, theoretical yield, and percent yield.",
         LineBreak(),
-        Button("Start", start_over),
-        Button("Molar Mass Lookup", molar_mass_lookup),
+        green_button("Start", start_over),
+        blue_button("Molar Mass Lookup", molar_mass_lookup),
     ])
 
 
@@ -316,18 +393,18 @@ def enter_reactants(state: State) -> Page:
         Page: the reactants page, showing the reactants entered so far
     """
     return Page(state, [
-        Header("Step 1: Reactants"),
+        colored_header("Step 1: Reactants"),
         "Enter your reactants: " + equation_text(state.reactants),
         LineBreak(),
         "Formula (like H2O or Ca(OH)2):",
         TextBox("formula", ""),
         "Coefficient:",
         TextBox("coefficient", "1"),
-        Button("Add Reactant", add_reactant),
-        Button("Next", reactants_done),
-        Button("Home", index),
+        green_button("Add Reactant", add_reactant),
+        green_button("Next", reactants_done),
+        blue_button("Home", index),
         LineBreak(),
-        state.message,
+        error_text(state.message),
     ])
 
 
@@ -383,18 +460,18 @@ def enter_products(state: State) -> Page:
         Page: the products page, showing the products entered so far
     """
     return Page(state, [
-        Header("Step 2: Products"),
+        colored_header("Step 2: Products"),
         "So far: " + equation_text(state.products),
         LineBreak(),
         "Formula (like H2O or Ca(OH)2):",
         TextBox("formula", ""),
         "Coefficient:",
         TextBox("coefficient", "1"),
-        Button("Add Product", add_product),
-        Button("Next", products_done),
-        Button("Back", back_to_reactants),
+        green_button("Add Product", add_product),
+        green_button("Next", products_done),
+        red_button("Back", back_to_reactants),
         LineBreak(),
-        state.message,
+        error_text(state.message),
     ])
 
 
@@ -453,15 +530,15 @@ def enter_masses(state: State) -> Page:
     """
     reactant = state.reactants[state.mass_index]
     return Page(state, [
-        Header("Step 3: Masses"),
+        colored_header("Step 3: Masses"),
         f"Mass of {reactant.formula} "
         f"({state.mass_index + 1} of {len(state.reactants)}):",
         TextBox("mass", ""),
         SelectBox("unit", ["g", "mg", "kg"], "g"),
-        Button("Next", save_mass),
-        Button("Back", back_to_products),
+        green_button("Next", save_mass),
+        red_button("Back", back_to_products),
         LineBreak(),
-        state.message,
+        error_text(state.message),
     ])
 
 
@@ -555,10 +632,10 @@ def results(state: State) -> Page:
             yields += ";   "
         yields += f"{product.formula}: {theoretical_yield_of(state, product):.4f} g"
     return Page(state, [
-        Header("Results"),
+        colored_header("Results"),
         masses,
         LineBreak(),
-        f"Limiting reactant: {state.limiting_reactant}",
+        bold(f"Limiting reactant: {state.limiting_reactant}"),
         LineBreak(),
         "Theoretical yield:  " + yields,
         LineBreak(),
@@ -567,10 +644,10 @@ def results(state: State) -> Page:
         "Actual yield (what you really got):",
         TextBox("actual", ""),
         SelectBox("unit", ["g", "mg", "kg"], "g"),
-        Button("Calculate Percent Yield", calculate_yield),
-        Button("Start Over", start_over),
+        green_button("Calculate Percent Yield", calculate_yield),
+        red_button("Start Over", start_over),
         LineBreak(),
-        state.message,
+        error_text(state.message),
     ])
 
 
@@ -619,15 +696,15 @@ def yield_page(state: State) -> Page:
         warning = ("Over 100%! Double-check your measurement. Extra mass is often "
                    "leftover water or impurities.")
     return Page(state, [
-        Header("Percent Yield"),
+        colored_header("Percent Yield"),
         f"Theoretical yield of {state.selected_product}: {state.theoretical_yield:.4f} g",
         LineBreak(),
-        f"Percent yield: {state.percent_yield:.2f}%",
+        bold(f"Percent yield: {state.percent_yield:.2f}%"),
         LineBreak(),
-        warning,
+        error_text(warning),
         LineBreak(),
-        Button("Back", results),
-        Button("Start Over", start_over),
+        red_button("Back", results),
+        red_button("Start Over", start_over),
     ])
 
 
@@ -643,11 +720,11 @@ def molar_mass_lookup(state: State) -> Page:
         Page: the lookup page, showing the last result or error message
     """
     return Page(state, [
-        Header("Molar Mass Lookup"),
+        colored_header("Molar Mass Lookup"),
         "Formula (like Ca(OH)2):",
         TextBox("formula", ""),
-        Button("Look Up", show_molar_mass),
-        Button("Back", index),
+        green_button("Look Up", show_molar_mass),
+        red_button("Back", index),
         LineBreak(),
         state.message,
     ])
